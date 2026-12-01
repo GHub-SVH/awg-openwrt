@@ -16,7 +16,7 @@ jobs:
             pkgarch: aarch64
             target: mediatek
             subtarget: filogic
-            vermagic: "f0a7348f9cb959e1bf4d0447669b031e-r1"
+            vermagic: "f0a7348f9cb959e1bf4d0447669b031e"
          
     steps:
       - uses: actions/checkout@v4
