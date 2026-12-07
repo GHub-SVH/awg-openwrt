@@ -17,7 +17,7 @@ jobs:
             target: mediatek
             subtarget: filogic
             vermagic: "f0a7348f9cb959e1bf4d0447669b031e"
-         
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,15 +103,36 @@ jobs:
 
       - name: Prepare artifacts
         run: |
-          tag_name=${{  github.ref_name }}
+          tag_name=${{ github.ref_name }}
           mkdir -p awgrelease
           postfix="${tag_name}_v${{ matrix.build_env.tag }}_${{ matrix.build_env.pkgarch}}_${{ matrix.build_env.target}}_${{ matrix.build_env.subtarget}}"
-          cp bin/packages/${{ matrix.build_env.pkgarch }}/awgopenwrt/amneziawg-tools-*.apk awgrelease/amneziawg-tools_${postfix}.apk
-          cp bin/packages/${{ matrix.build_env.pkgarch }}/awgopenwrt/luci-app-amneziawg-*.apk awgrelease/luci-app-amneziawg_${postfix}.apk
-          cp bin/targets/${{ matrix.build_env.target}}/${{ matrix.build_env.subtarget}}/packages/kmod-amneziawg-*.apk awgrelease/kmod-amneziawg_${postfix}.apk
+
+          # Debug: показать, что реально собралось
+          echo "=== Found amneziawg packages ==="
+          find bin/packages bin/targets -type f -name '*amneziawg*' || true
+
+          for f in $(find bin/packages bin/targets -type f -name 'amneziawg-tools*.apk'); do
+            cp "$f" "awgrelease/amneziawg-tools_${postfix}.apk"
+          done
+
+          for f in $(find bin/packages bin/targets -type f -name 'luci-app-amneziawg*.apk'); do
+            cp "$f" "awgrelease/luci-app-amneziawg_${postfix}.apk"
+          done
+
+          for f in $(find bin/packages bin/targets -type f -name 'kmod-amneziawg*.apk'); do
+            cp "$f" "awgrelease/kmod-amneziawg_${postfix}.apk"
+          done
+
+          ls -la awgrelease
+
+          # Упавший шаг, если хоть один пакет не собрался
+          test -f "awgrelease/amneziawg-tools_${postfix}.apk"
+          test -f "awgrelease/luci-app-amneziawg_${postfix}.apk"
+          test -f "awgrelease/kmod-amneziawg_${postfix}.apk"
 
       - name: Release
         uses: softprops/action-gh-release@v1
         with:
           files: awgrelease/*.apk
+
 
